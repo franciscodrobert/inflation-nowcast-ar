@@ -71,10 +71,14 @@ for desde in [INICIO_TEST, "2025-01-01"]:
     print(f"\nRMSE desde {desde[:7]} (filas: modelo, columnas: ventana)")
     print(rmse[list(VENTANAS)].round(2))
 
-mes = y[y.isna()].index[0]
-vivo = pd.DataFrame(pronosticar(mes))
-vivo.to_csv(SALIDA / f"vivo_ventanas{sufijo}_{date.today():%Y-%m-%d}.csv", index=False)
-print(f"\nNowcast para {mes:%Y-%m}")
-print(vivo.pivot(index="modelo", columns="ventana", values="pronostico")[list(VENTANAS)].round(2))
-if date.today() <= (mes + pd.offsets.MonthEnd(0)).date():
-    print("Aviso: el mes no terminó, los datos del BCRA son parciales (preliminar).")
+pendientes = y[y.isna()].index
+if len(pendientes) == 0:
+    print("\nSin nowcast todavía: falta el IPC de CABA del mes en curso.")
+else:
+    mes = pendientes[0]
+    vivo = pd.DataFrame(pronosticar(mes))
+    vivo.to_csv(SALIDA / f"vivo_ventanas{sufijo}_{date.today():%Y-%m-%d}.csv", index=False)
+    print(f"\nNowcast para {mes:%Y-%m}")
+    print(vivo.pivot(index="modelo", columns="ventana", values="pronostico")[list(VENTANAS)].round(2))
+    if date.today() <= (mes + pd.offsets.MonthEnd(0)).date():
+        print("Aviso: el mes no terminó, los datos del BCRA son parciales (preliminar).")
